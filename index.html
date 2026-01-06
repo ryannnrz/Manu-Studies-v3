@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Manu Studios Ultra Pro Max - Edição Suprema 💎</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6d28d9; --primary-light: #a78bfa; --primary-soft: #f5f3ff;
+            --bg: #f8fafc; --white: #ffffff; --text-main: #1e1b4b; --text-sub: #64748b;
+            --success: #10b981; --error: #f43f5e; --warning: #f59e0b;
+            --purple: #7c3aed; --orange: #fb923c; --red: #ef4444;
+            --premium-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: var(--text-main); overflow-x: hidden; min-height: 100vh; }
+
+        /* --- TELA DE ONBOARDING REVISADA --- */
+        #onboarding-screen {
+            position: fixed; inset: 0; background: #ffffff; z-index: 999999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 40px; text-align: center; transition: all 1.2s cubic-bezier(0.8, 0, 0.2, 1);
+            opacity: 1; visibility: visible;
+        }
+        #onboarding-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(1.1); }
+
+        .snoopy-float { width: 180px; margin-bottom: 20px; animation: snoopyFloat 4s infinite ease-in-out; }
+        @keyframes snoopyFloat { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-25px) rotate(5deg); } }
+        
+        .welcome-box { width: 100%; max-width: 400px; animation: fadeInUp 0.8s ease; }
+        .premium-input {
+            width: 100%; padding: 22px; border-radius: 22px; border: 3px solid #f1f5f9;
+            font-size: 1.1rem; font-weight: 800; color: var(--text-main); transition: 0.4s;
+            outline: none; margin-top: 15px; text-align: center;
+        }
+        .premium-input:focus { border-color: var(--primary); box-shadow: 0 0 0 8px var(--primary-soft); }
+
+        .btn-portal-trigger {
+            width: 100%; margin-top: 25px; padding: 22px; border-radius: 22px;
+            border: none; background: var(--primary); color: #fff; font-weight: 900;
+            font-size: 1.2rem; cursor: pointer; position: relative; overflow: hidden;
+            box-shadow: 0 15px 35px rgba(109, 40, 217, 0.4); transition: 0.3s;
+        }
+        .btn-portal-trigger:active { transform: scale(0.95); }
+        
+        .sync-loader { display: none; margin-top: 30px; width: 100%; }
+        .sync-bar-bg { width: 100%; height: 10px; background: #f1f5f9; border-radius: 20px; overflow: hidden; }
+        .sync-bar-fill { width: 0%; height: 100%; background: var(--primary); transition: width 0.3s linear; }
+
+        /* --- HEADER & NAVIGATION --- */
+        header {
+            background: var(--white); height: 100px; display: flex; align-items: center; justify-content: space-between;
+            padding: 0 25px; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        }
+        .profile-container { display: flex; align-items: center; gap: 15px; }
+        .avatar-circle {
+            width: 60px; height: 60px; border-radius: 50%; border: 3px solid var(--primary-soft);
+            overflow: hidden; background: #f1f5f9; position: relative;
+        }
+        .badge-verified { color: #3b82f6; font-size: 1.2rem; margin-left: 4px; }
+        #clock-display { background: var(--primary-soft); color: var(--primary); padding: 12px 18px; border-radius: 18px; font-weight: 900; font-size: 0.95rem; }
+
+        .nav-scroller {
+            display: flex; overflow-x: auto; padding: 20px; gap: 15px; background: var(--white);
+            border-bottom: 1px solid #f1f5f9; scrollbar-width: none;
+        }
+        .nav-scroller::-webkit-scrollbar { display: none; }
+        .nav-pill {
+            padding: 16px 28px; border-radius: 20px; border: none; background: #f1f5f9;
+            color: var(--text-sub); font-weight: 800; font-size: 0.9rem; white-space: nowrap;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); cursor: pointer;
+        }
+        .nav-pill.active { background: var(--primary); color: #fff; transform: translateY(-5px); box-shadow: 0 10px 20px rgba(109, 40, 217, 0.2); }
+
+        /* --- VIEWS --- */
+        .view-content { display: none; padding: 25px 20px 150px; max-width: 680px; margin: 0 auto; animation: viewIn 0.6s ease; }
+        .view-content.active { display: block; }
+        @keyframes viewIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 🔥 FIRE SYSTEM 3.0 🔥 */
+        .fire-display-card {
+            background: linear-gradient(225deg, #1e1b4b 0%, #4338ca 100%);
+            border-radius: 45px; padding: 60px 20px; text-align: center; color: #fff;
+            position: relative; overflow: hidden; box-shadow: var(--premium-shadow);
+        }
+        #fire-canvas { position: absolute; inset: 0; pointer-events: none; }
+        #streak-count { font-size: 6rem; font-weight: 950; display: block; margin: 10px 0; text-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .fire-timer { font-size: 0.85rem; background: rgba(255,255,255,0.15); padding: 10px 20px; border-radius: 50px; display: inline-block; margin-top: 20px; backdrop-filter: blur(5px); }
+
+        .btn-update-streak {
+            width: calc(100% - 40px); margin: -40px auto 0; padding: 28px; border-radius: 28px;
+            border: none; background: var(--white); color: var(--primary); font-weight: 900;
+            font-size: 1.3rem; cursor: pointer; position: relative; z-index: 10;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.12); display: flex; align-items: center; justify-content: center; gap: 15px;
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .btn-update-streak:active { transform: scale(0.94); }
+
+        /* 🗓️ CALENDAR 365 OTIMIZADO */
+        .year-grid {
+            display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
+            background: var(--white); padding: 20px; border-radius: 30px; box-shadow: var(--premium-shadow); margin-top: 30px;
+        }
+        .day-unit { aspect-ratio: 1; border-radius: 6px; background: #f1f5f9; transition: 0.3s; border: 1px solid rgba(0,0,0,0.02); }
+        .day-unit.foco { background: var(--purple); box-shadow: inset 0 0 10px rgba(0,0,0,0.1); }
+        .day-unit.pausa { background: var(--orange); }
+        .day-unit.falha { background: var(--red); }
+        .day-unit.is-today { outline: 3px solid var(--text-main); outline-offset: 2px; transform: scale(1.1); z-index: 5; }
+
+        /* 📊 STATS CARDS */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 25px; }
+        .mini-stat-box { background: var(--white); padding: 20px; border-radius: 25px; text-align: center; box-shadow: 0 10px 20px rgba(0,0,0,0.03); }
+        .mini-stat-val { font-size: 1.8rem; font-weight: 900; display: block; }
+        .mini-stat-lbl { font-size: 0.65rem; font-weight: 800; color: var(--text-sub); text-transform: uppercase; }
+
+        /* 🧠 FLASHCARDS 3D */
+        .fc-wrapper { perspective: 1200px; width: 100%; height: 380px; margin: 25px 0; }
+        .fc-inner {
+            position: relative; width: 100%; height: 100%; transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d; cursor: pointer;
+        }
+        .fc-inner.flipped { transform: rotateY(180deg); }
+        .fc-face {
+            position: absolute; inset: 0; backface-visibility: hidden; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; padding: 40px; border-radius: 40px; text-align: center;
+        }
+        .fc-front { background: var(--white); border: 5px solid var(--primary-soft); color: var(--text-main); }
+        .fc-back { background: var(--primary); color: #fff; transform: rotateY(180deg); }
+
+        /* 📅 ROUTINE SYSTEM */
+        .routine-strip { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 15px; margin-bottom: 25px; scrollbar-width: none; }
+        .day-tab { padding: 15px 25px; border-radius: 18px; background: #f1f5f9; font-weight: 800; cursor: pointer; white-space: nowrap; }
+        .day-tab.active { background: var(--text-main); color: #fff; }
+        .routine-item {
+            background: var(--white); padding: 22px; border-radius: 25px; margin-bottom: 15px;
+            display: flex; align-items: center; gap: 20px; border-left: 8px solid transparent;
+            transition: 0.4s; box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+        }
+        .routine-item.current { border-left-color: var(--success); background: #f0fdf4; transform: scale(1.02); }
+
+        /* MODAIS */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(10, 10, 30, 0.85);
+            backdrop-filter: blur(15px); display: none; align-items: center; justify-content: center;
+            z-index: 10000; padding: 25px;
+        }
+        .modal-body { background: var(--white); width: 100%; max-width: 500px; border-radius: 40px; padding: 40px; position: relative; max-height: 85vh; overflow-y: auto; }
+        .close-btn { position: absolute; top: 25px; right: 25px; width: 45px; height: 45px; background: var(--primary-soft); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: none; font-weight: 900; cursor: pointer; color: var(--primary); }
+        
+        .action-card {
+            background: #f8fafc; padding: 22px; border-radius: 25px; margin-bottom: 15px;
+            display: flex; align-items: center; gap: 15px; cursor: pointer; transition: 0.3s;
+            border: 2px solid transparent;
+        }
+        .action-card:hover { border-color: var(--primary); background: #fff; transform: translateY(-3px); }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div id="onboarding-screen">
+        <div class="welcome-box">
+            <img src="https://upload.wikimedia.org/wikipedia/en/5/53/Snoopy_Peanuts.png" class="snoopy-float" alt="Snoopy">
+            <h1 style="font-size: 2.2rem; font-weight: 900;">Bem-vindo ao Noggin</h1>
+            <p style="color: var(--text-sub); font-weight: 700; margin-top: 10px;">O portal definitivo de estudos do Rian</p>
+            
+            <input type="text" id="user-name-input" class="premium-input" placeholder="Qual é o seu nome? (Ex: Manu)">
+            <p style="font-size: 0.75rem; font-weight: 800; color: var(--text-sub); margin-top: 10px; text-transform: uppercase; letter-spacing: 1px;">Sua identidade será gravada no portal</p>
+
+            <button id="btn-start-portal" class="btn-portal-trigger" onclick="handlePortalStart()">
+                INICIAR O PORTAL 🚀
+            </button>
+
+            <div class="sync-loader" id="sync-loader">
+                <div class="sync-bar-bg"><div class="sync-bar-fill" id="sync-fill"></div></div>
+                <p id="sync-text" style="font-size: 0.7rem; font-weight: 900; color: var(--primary); margin-top: 12px; text-transform: uppercase;">Estabelecendo conexão segura...</p>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <div class="profile-container">
+            <div class="avatar-circle">
+                <img id="user-avatar" src="https://img.freepik.com/vetores-premium/nuvem-branca-fofa-no-estilo-desenho-animado-isolado-no-fundo-azul_651110-38.jpg" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+            <div>
+                <p style="font-weight: 900; font-size: 1.1rem; line-height: 1;"><span id="ui-username">Manu</span> <span class="badge-verified">✔️</span></p>
+                <p style="font-size: 0.65rem; font-weight: 900; color: var(--primary); letter-spacing: 1px; margin-top: 3px;">PORTAL PREMIUM</p>
+            </div>
+        </div>
+        <div id="clock-display">00:00:00</div>
+    </header>
+
+    <nav class="nav-scroller">
+        <button class="nav-pill active" onclick="switchTab('tab-routine', this)">📅 ROTINA</button>
+        <button class="nav-pill" onclick="switchTab('tab-fire', this)">🔥 FOGUINHO</button>
+        <button class="nav-pill" onclick="switchTab('tab-stats', this)">📊 ACERTOS</button>
+        <button class="nav-pill" onclick="switchTab('tab-cards', this)">🧠 FLASHCARDS</button>
+        <button class="nav-pill" onclick="switchTab('tab-config', this)">⚙️ AJUSTES</button>
+    </nav>
+
+    <div id="tab-routine" class="view-content active">
+        <h2 style="font-weight: 900; margin-bottom: 5px;">Cronograma Detalhado ⏳</h2>
+        <p style="color: var(--text-sub); font-size: 0.85rem; margin-bottom: 25px; font-weight: 700;">Faltam 4h para o próximo bloco de estudos</p>
+        
+        <div class="routine-strip" id="routine-days"></div>
+        <div id="routine-list"></div>
+    </div>
+
+    <div id="tab-fire" class="view-content">
+        <div class="fire-display-card">
+            <canvas id="fire-canvas"></canvas>
+            <p style="font-weight: 900; font-size: 0.8rem; letter-spacing: 4px; opacity: 0.7;">SEQUÊNCIA ATUAL</p>
+            <span id="streak-count">0</span>
+            <p style="font-weight: 800; font-size: 1.2rem;">DIAS DE CONSTÂNCIA 🔥</p>
+            <div class="fire-timer" id="fire-next-timer">Próximo registro em: 00:00:00</div>
+        </div>
+
+        <button class="btn-update-streak" onclick="openFireMenu()">
+            ✨ ATUALIZAR SEQUÊNCIA
+        </button>
+
+        <div style="margin-top: 60px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 15px;">
+                <div>
+                    <h3 style="font-weight: 900;">Calendário de Fogo 🗺️</h3>
+                    <p id="year-stats" style="font-size: 0.75rem; font-weight: 800; color: var(--primary);">0% do ano completo</p>
+                </div>
+                <div style="display: flex; gap: 8px; font-size: 0.6rem; font-weight: 900;">
+                    <span style="color:var(--purple)">🟣 FOCO</span>
+                    <span style="color:var(--orange)">🟠 PAUSA</span>
+                    <span style="color:var(--red)">🔴 FALHA</span>
+                </div>
+            </div>
+            <div class="year-grid" id="main-heatmap"></div>
+        </div>
+    </div>
+
+    <div id="tab-stats" class="view-content">
+        <h2 style="font-weight: 900; margin-bottom: 25px;">Relatório de Performance 📊</h2>
+        <div class="stats-grid">
+            <div class="mini-stat-box">
+                <span class="mini-stat-lbl">Questões</span>
+                <span class="mini-stat-val" id="st-total-q">0</span>
+            </div>
+            <div class="mini-stat-box">
+                <span class="mini-stat-lbl">Acertos</span>
+                <span class="mini-stat-val" id="st-total-a" style="color: var(--success)">0</span>
+            </div>
+            <div class="mini-stat-box">
+                <span class="mini-stat-lbl">Erros</span>
+                <span class="mini-stat-val" id="st-total-e" style="color: var(--error)">0</span>
+            </div>
+        </div>
+        
+        <div class="mini-stat-box" style="margin-bottom: 30px;">
+            <p style="font-weight: 800; color: var(--text-sub); margin-bottom: 15px;">Aproveitamento Global</p>
+            <div style="width: 100%; height: 15px; background: #f1f5f9; border-radius: 20px; overflow: hidden; margin-bottom: 10px;">
+                <div id="global-perc-bar" style="width: 0%; height: 100%; background: var(--primary); transition: 1.5s ease-out;"></div>
+            </div>
+            <span id="global-perc-val" style="font-size: 2.2rem; font-weight: 950; color: var(--primary);">0%</span>
+        </div>
+
+        <h3 style="font-weight: 900; margin-bottom: 15px;">Desempenho por Matéria 📚</h3>
+        <div id="subject-list"></div>
+    </div>
+
+    <div id="tab-cards" class="view-content">
+        <h2 style="font-weight: 900; margin-bottom: 20px;">Decks Premium 🧠</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px;">
+            <button class="nav-pill active" style="width: 100%;" onclick="openMateriaModal()">+ NOVA MATÉRIA</button>
+            <button class="nav-pill" style="width: 100%; background: var(--success); color:#fff;" onclick="openCardModal()">+ NOVO CARD</button>
+        </div>
+        <div id="deck-list"></div>
+    </div>
+
+    <div id="tab-config" class="view-content">
+        <h2 style="font-weight: 900; margin-bottom: 25px;">Configurações do Portal ⚙️</h2>
+        <div class="action-card" onclick="editName()">
+            <span style="font-size: 1.5rem">✍️</span>
+            <div><p style="font-weight: 900;">Mudar Nome</p><p style="font-size: 0.7rem; color: var(--text-sub);">Personalize como o sistema te chama</p></div>
+        </div>
+        <div class="action-card" onclick="document.getElementById('avatar-file').click()">
+            <span style="font-size: 1.5rem">📸</span>
+            <div><p style="font-weight: 900;">Atualizar Avatar</p><p style="font-size: 0.7rem; color: var(--text-sub);">Escolha uma nova foto de perfil</p></div>
+        </div>
+        <input type="file" id="avatar-file" hidden accept="image/*" onchange="uploadAvatar(event)">
+        
+        <button class="btn-portal-trigger" style="background: var(--error); margin-top: 50px;" onclick="factoryReset()">⚠️ FORMATAR TODOS OS DADOS</button>
+    </div>
+
+    <div id="master-modal" class="modal-overlay">
+        <div class="modal-body">
+            <button class="close-btn" onclick="closeModal()">✕</button>
+            <div id="modal-container"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- MOTOR DE DADOS DO RIAN ---
+        let db = JSON.parse(localStorage.getItem('noggin_v5_pro')) || {
+            user: { name: "", avatar: "https://img.freepik.com/vetores-premium/nuvem-branca-fofa-no-estilo-desenho-animado-isolado-no-fundo-azul_651110-38.jpg" },
+            streak: 0,
+            lastStreakUpdate: null,
+            history: [], // { date: string, status: 'foco'|'pausa'|'falha' }
+            stats: {}, // { materia: {q:0, a:0} }
+            materias: ["Português", "Matemática", "História"],
+            flashcards: []
+        };
+
+        const routineData = [
+            { h: "07:00 - 08:00", t: "Café & Preparo", i: "☕" },
+            { h: "08:00 - 10:00", t: "Teoria Bloco I", i: "📖" },
+            { h: "10:00 - 12:00", t: "Prática de Questões", i: "✍️" },
+            { h: "12:00 - 13:30", t: "Almoço & Descanso", i: "🥗" },
+            { h: "13:30 - 15:30", t: "Aprofundamento", i: "🧪" },
+            { h: "19:00 - 20:30", t: "Revisão Espaçada", i: "🃏" }
+        ];
+
+        const daysOfWeek = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+
+        // --- CORE FUNCTIONS ---
+        function saveDB() {
+            localStorage.setItem('noggin_v5_pro', JSON.stringify(db));
+            refreshUI();
+        }
+
+        // CORREÇÃO CRÍTICA: FUNÇÃO DE INÍCIO DO PORTAL
+        function handlePortalStart() {
+            const nameInput = document.getElementById('user-name-input').value.trim();
+            if(!nameInput) {
+                alert("Por favor, Rian, digite seu nome para continuar!");
+                return;
+            }
+
+            db.user.name = nameInput;
+            
+            // Inicia sequência visual de carregamento
+            const btn = document.getElementById('btn-start-portal');
+            const loader = document.getElementById('sync-loader');
+            btn.style.display = 'none';
+            loader.style.display = 'block';
+
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 5;
+                if(progress > 100) progress = 100;
+                
+                document.getElementById('sync-fill').style.width = progress + '%';
+                
+                if(progress > 20) document.getElementById('sync-text').innerText = "Sincronizando banco de dados...";
+                if(progress > 50) document.getElementById('sync-text').innerText = "Carregando Snoopy e animações...";
+                if(progress > 80) document.getElementById('sync-text').innerText = "Portal pronto para acesso!";
+
+                if(progress >= 100) {
+                    clearInterval(interval);
+                    // Transição para o site
+                    document.getElementById('onboarding-screen').classList.add('hidden');
+                    saveDB();
+                }
+            }, 50);
+        }
+
+        // Se o nome já existe, pula onboarding
+        if(db.user.name) {
+            document.getElementById('onboarding-screen').style.display = 'none';
+        }
+
+        function switchTab(id, el) {
+            document.querySelectorAll('.view-content').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-pill').forEach(n => n.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            el.classList.add('active');
+            
+            if(id === 'tab-routine') renderRoutine(new Date().getDay());
+        }
+
+        function refreshUI() {
+            document.getElementById('ui-username').innerText = db.user.name;
+            document.getElementById('user-avatar').src = db.user.avatar;
+            document.getElementById('streak-count').innerText = db.streak;
+            
+            renderHeatmap();
+            renderStats();
+            renderDecks();
+        }
+
+        // --- FIRE SYSTEM ---
+        function openFireMenu() {
+            const today = new Date().toDateString();
+            const alreadyDone = db.history.some(h => h.date === today);
+
+            let content = `<h2 style="margin-bottom:15px;">Atualizar Sequência 🔥</h2>`;
+            
+            if(alreadyDone) {
+                content += `<div style="background:var(--primary-soft); padding:20px; border-radius:20px; color:var(--primary); font-weight:800;">
+                    ⏳ Você já registrou o fogo hoje! Volte em 24h para o próximo nível.
+                </div>`;
+            } else {
+                content += `
+                <div class="action-card" onclick="registerDay('foco')">
+                    <span style="font-size:1.5rem">🟣</span>
+                    <div><p style="font-weight:900;">Foco Total</p><p style="font-size:0.7rem;">Estudei e bati as metas do dia</p></div>
+                </div>
+                <div class="action-card" onclick="registerDay('pausa')">
+                    <span style="font-size:1.5rem">🟠</span>
+                    <div><p style="font-weight:900;">Descanso/Pausa</p><p style="font-size:0.7rem;">Dia de recarregar energias (mantém fogo)</p></div>
+                </div>
+                <div class="action-card" onclick="registerDay('falha')">
+                    <span style="font-size:1.5rem">🔴</span>
+                    <div><p style="font-weight:900;">Falha Crítica</p><p style="font-size:0.7rem;">Não estudei. Reiniciar sequência.</p></div>
+                </div>`;
+            }
+
+            content += `<button class="btn-portal-trigger" style="background:#f1f5f9; color:var(--text-sub); font-size:0.8rem;" onclick="undoStreak()">↩️ DESFAZER ÚLTIMA AÇÃO</button>`;
+            
+            document.getElementById('modal-container').innerHTML = content;
+            document.getElementById('master-modal').style.display = 'flex';
+        }
+
+        function registerDay(type) {
+            const today = new Date().toDateString();
+            if(type === 'foco') {
+                // Solicita dados de estudo
+                document.getElementById('modal-container').innerHTML = `
+                    <h2 style="margin-bottom:15px;">Registrar Estudo ✍️</h2>
+                    <select id="sel-mat" class="premium-input" style="padding:15px; font-size:0.9rem;">
+                        ${db.materias.map(m => `<option>${m}</option>`).join('')}
+                    </select>
+                    <input type="number" id="in-q" class="premium-input" placeholder="Total Questões" style="padding:15px;">
+                    <input type="number" id="in-a" class="premium-input" placeholder="Total Acertos" style="padding:15px;">
+                    <button class="btn-portal-trigger" onclick="confirmFoco()">CONFIRMAR FOCO 🔥</button>
+                `;
+            } else {
+                if(type === 'falha') db.streak = 0;
+                if(type === 'pausa') { /* Mantém streak */ }
+                db.history.push({ date: today, status: type });
+                saveDB(); closeModal();
+            }
+        }
+
+        function confirmFoco() {
+            const m = document.getElementById('sel-mat').value;
+            const q = parseInt(document.getElementById('in-q').value) || 0;
+            const a = parseInt(document.getElementById('in-a').value) || 0;
+            
+            if(!db.stats[m]) db.stats[m] = {q:0, a:0};
+            db.stats[m].q += q;
+            db.stats[m].a += a;
+            
+            db.streak++;
+            db.history.push({ date: new Date().toDateString(), status: 'foco' });
+            saveDB(); closeModal();
+        }
+
+        function undoStreak() {
+            if(confirm("Deseja desfazer o último registro e voltar a sequência anterior?")) {
+                db.history.pop();
+                db.streak = Math.max(0, db.streak - 1);
+                saveDB(); closeModal();
+            }
+        }
+
+        // --- HEATMAP ---
+        function renderHeatmap() {
+            const grid = document.getElementById('main-heatmap');
+            grid.innerHTML = "";
+            let focos = 0;
+            for(let i=0; i<364; i++) {
+                const d = new Date();
+                d.setDate(d.getDate() - (363 - i));
+                const log = db.history.find(h => h.date === d.toDateString());
+                const isToday = d.toDateString() === new Date().toDateString() ? 'is-today' : '';
+                
+                let cls = "";
+                if(log) {
+                    cls = log.status;
+                    if(log.status === 'foco') focos++;
+                }
+                
+                grid.innerHTML += `<div class="day-unit ${cls} ${isToday}"></div>`;
+            }
+            document.getElementById('year-stats').innerText = `${Math.round((focos/365)*100)}% do ano concluído`;
+        }
+
+        // --- STATS ---
+        function renderStats() {
+            let tQ = 0, tA = 0, html = "";
+            for(let m in db.stats) {
+                const s = db.stats[m];
+                tQ += s.q; tA += s.a;
+                const perc = s.q > 0 ? Math.round((s.a/s.q)*100) : 0;
+                html += `
+                <div class="routine-item">
+                    <div style="flex:1;">
+                        <p style="font-weight:900;">${m}</p>
+                        <p style="font-size:0.7rem; color:var(--text-sub);">${s.a} de ${s.q} acertos</p>
+                    </div>
+                    <span style="font-weight:950; color:var(--primary); font-size:1.3rem;">${perc}%</span>
+                </div>`;
+            }
+            document.getElementById('st-total-q').innerText = tQ;
+            document.getElementById('st-total-a').innerText = tA;
+            document.getElementById('st-total-e').innerText = tQ - tA;
+            
+            const global = tQ > 0 ? Math.round((tA/tQ)*100) : 0;
+            document.getElementById('global-perc-bar').style.width = global + '%';
+            document.getElementById('global-perc-val').innerText = global + '%';
+            document.getElementById('subject-list').innerHTML = html;
+        }
+
+        // --- FLASHCARDS ---
+        function renderDecks() {
+            document.getElementById('deck-list').innerHTML = db.materias.map(m => `
+                <div class="action-card" onclick="studyDeck('${m}')">
+                    <div style="flex:1;"><p style="font-weight:900;">${m}</p><p style="font-size:0.7rem;">${db.flashcards.filter(c=>c.m === m).length} cards no deck</p></div>
+                    <button class="nav-pill" style="padding:10px 15px; font-size:0.7rem;">ESTUDAR ➡️</button>
+                </div>
+            `).join('');
+        }
+
+        function studyDeck(m) {
+            const cards = db.flashcards.filter(c => c.m === m);
+            if(cards.length === 0) return alert("Rian, adicione cards neste deck primeiro!");
+            
+            let i = 0;
+            const draw = () => {
+                if(i >= cards.length) return closeModal();
+                const c = cards[i];
+                document.getElementById('modal-container').innerHTML = `
+                    <div class="fc-wrapper" onclick="this.querySelector('.fc-inner').classList.toggle('flipped')">
+                        <div class="fc-inner">
+                            <div class="fc-face fc-front">
+                                <span style="font-size:0.7rem; color:var(--primary); font-weight:800;">PERGUNTA</span>
+                                <h2 style="margin-top:15px;">${c.q}</h2>
+                            </div>
+                            <div class="fc-face fc-back">
+                                <span style="font-size:0.7rem; color:#fff; font-weight:800; opacity:0.8;">RESPOSTA</span>
+                                <h2 style="margin-top:15px;">${c.a}</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn-portal-trigger" onclick="window.fcIdx++; window.fcDraw();">PRÓXIMO CARD ✨</button>
+                `;
+            };
+            window.fcIdx = i; window.fcDraw = draw;
+            draw();
+            document.getElementById('master-modal').style.display = 'flex';
+        }
+
+        function openCardModal() {
+            document.getElementById('modal-container').innerHTML = `
+                <h2 style="margin-bottom:15px;">Novo Flashcard 🃏</h2>
+                <select id="card-m" class="premium-input">${db.materias.map(m=>`<option>${m}</option>`).join('')}</select>
+                <textarea id="card-q" class="premium-input" placeholder="Pergunta" style="height:100px; padding:15px;"></textarea>
+                <textarea id="card-a" class="premium-input" placeholder="Resposta" style="height:100px; padding:15px;"></textarea>
+                <button class="btn-portal-trigger" onclick="saveCard()">SALVAR NO DECK 💾</button>
+            `;
+            document.getElementById('master-modal').style.display = 'flex';
+        }
+
+        function saveCard() {
+            db.flashcards.push({ m: document.getElementById('card-m').value, q: document.getElementById('card-q').value, a: document.getElementById('card-a').value });
+            saveDB(); closeModal();
+        }
+
+        function openMateriaModal() {
+            const n = prompt("Nome da nova matéria:");
+            if(n) { db.materias.push(n); saveDB(); }
+        }
+
+        // --- ROTINA ---
+        function renderRoutine(dayIdx) {
+            const strip = document.getElementById('routine-days');
+            strip.innerHTML = daysOfWeek.map((d, i) => `
+                <div class="day-tab ${i === dayIdx ? 'active' : ''}" onclick="renderRoutine(${i})">${d.split('-')[0]}</div>
+            `).join('');
+
+            const now = new Date();
+            const curH = now.getHours() + (now.getMinutes()/60);
+
+            document.getElementById('routine-list').innerHTML = routineData.map(r => {
+                const [start, end] = r.h.split(' - ');
+                const sh = parseInt(start.split(':')[0]) + (parseInt(start.split(':')[1])/60);
+                const eh = parseInt(end.split(':')[0]) + (parseInt(end.split(':')[1])/60);
+                const active = (dayIdx === now.getDay() && curH >= sh && curH < eh);
+                
+                return `
+                <div class="routine-item ${active ? 'current' : ''}">
+                    <div style="min-width:90px; font-weight:900; color:var(--primary); font-size:0.8rem;">${r.h}</div>
+                    <div style="flex:1;">
+                        <p style="font-weight:900; font-size:1rem;">${r.t}</p>
+                        ${active ? '<p style="color:var(--success); font-size:0.6rem; font-weight:900;">● EM ANDAMENTO</p>' : ''}
+                    </div>
+                    <span style="font-size:1.5rem;">${r.i}</span>
+                </div>`;
+            }).join('');
+        }
+
+        // --- UTILS ---
+        function closeModal() { document.getElementById('master-modal').style.display = 'none'; }
+        
+        function factoryReset() {
+            if(confirm("RIAN, ISSO APAGARÁ TUDO. Tem certeza?")) {
+                localStorage.removeItem('noggin_v5_pro');
+                location.reload();
+            }
+        }
+
+        function editName() {
+            const n = prompt("Novo nome:", db.user.name);
+            if(n) { db.user.name = n; saveDB(); }
+        }
+
+        function uploadAvatar(e) {
+            const reader = new FileReader();
+            reader.onload = () => { db.user.avatar = reader.result; saveDB(); };
+            reader.readAsDataURL(e.target.files[0]);
+        }
+
+        // Relógio e Timers
+        setInterval(() => {
+            const d = new Date();
+            document.getElementById('clock-display').innerText = d.toLocaleTimeString();
+            
+            // Timer para meia noite
+            const next = new Date();
+            next.setHours(24,0,0,0);
+            const diff = next - d;
+            const h = Math.floor(diff/3600000);
+            const m = Math.floor((diff%3600000)/60000);
+            const s = Math.floor((diff%60000)/1000);
+            document.getElementById('fire-next-timer').innerText = `Próximo registro em: ${h}h ${m}m ${s}s`;
+        }, 1000);
+
+        refreshUI();
+        renderRoutine(new Date().getDay());
+    </script>
+</body>
+</html>
